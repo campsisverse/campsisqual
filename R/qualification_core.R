@@ -5,7 +5,11 @@
 #' @param tolerance relative tolerance
 #' @param id subject ID (for troubleshooting)
 #' @param type vector type (for troubleshooting)
-#' @return logical vector
+#' @return a logical vector of the same length as `x`, TRUE where the relative
+#'   difference between `x` and `xref` is below `tolerance` (or where both values
+#'   are 0), FALSE otherwise
+#' @examples
+#' are_equal(c(1, 0, 2), c(1.005, 0, 2.5), tolerance = 0.01, id = 1, type = "CONC")
 #' @importFrom assertthat assert_that
 #' @export
 are_equal <- function(x, xref, tolerance, id, type) {
@@ -25,7 +29,24 @@ are_equal <- function(x, xref, tolerance, id, type) {
 #' @param tolerance comparison tolerance
 #' @param dest destination engine that was used in Campsis
 #' @param ipred_source source of individual predictions, default is "NONMEM" (informative field)
-#' @return logical vector
+#' @return a `qualification_summary` S4 object (see
+#'   [qualification_summary-class]) with the comparison results: a PASS/FAIL
+#'   status per subject and variable, and a table and a plot per subject (see
+#'   `passed()`, `get_table()` and `get_plot()`)
+#' @examples
+#' # Reference predictions (e.g. from NONMEM) and Campsis predictions
+#' ipred <- data.frame(
+#'   ID = rep(1:2, each = 4),
+#'   TIME = rep(c(0, 1, 2, 4), 2),
+#'   EVID = 0,
+#'   CONC = c(0, 8.2, 6.7, 4.5, 0, 9.1, 7.4, 5.0)
+#' )
+#' campsis <- ipred
+#' # Predictions of subject 2 differ by 5%
+#' campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+#'
+#' summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+#' summary@summary
 #' @importFrom dplyr distinct filter mutate pull rename rename_at select
 #' @importFrom ggplot2 aes geom_line geom_point ggplot ggtitle scale_colour_discrete ylab
 #' @importFrom tibble add_column as_tibble

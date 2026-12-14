@@ -123,7 +123,13 @@ test_that("render_report produces the IQ/OQ report", {
   expect_equal(list.files(output_dir), basename(report)) # Intermediate files are not kept
 
   # Initials can be provided
-  report <- render_report(results, packages = "campsismod", fullname = "John Doe", initials = "JOD", output_dir = output_dir)
+  report <- render_report(
+    results,
+    packages = "campsismod",
+    fullname = "John Doe",
+    initials = "JOD",
+    output_dir = output_dir
+  )
   expect_match(basename(report), "_JOD_")
 
   # Results without failures and warnings (e.g. produced by an older version of campsisqual)
@@ -157,9 +163,13 @@ test_that("run_qualification qualifies campsismod and produces the IQ/OQ report"
   output_dir <- withr::local_tempdir()
   options_before <- options()[c("campsis.options", "campsisqual.options")]
 
+  # The progress bar is printed, the rest is reported with messages
   output <- capture.output(
-    qual_ok <- run_qualification(packages = "campsismod", fullname = "John Doe", output_dir = output_dir, cpu = 1L)
+    messages <- capture_messages(
+      qual_ok <- run_qualification(packages = "campsismod", fullname = "John Doe", output_dir = output_dir, cpu = 1L)
+    )
   )
+  expect_match(messages, "QUALIFICATION (SUCCESSFUL|FAILED)", all = FALSE)
   expect_type(qual_ok, "logical")
   expect_length(qual_ok, 1)
 

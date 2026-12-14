@@ -99,7 +99,11 @@ bind_package_and_version <- function(x, package) {
 #' Get OS name.
 #'
 #' @param short if TRUE, returns a short version of the OS name (e.g., "Win11" for Windows 11)
-#' @return the OS name
+#' @return a single character string with the OS name, e.g. "Windows 11 x86-64"
+#'   (or "Win11x86-64" if `short` is TRUE)
+#' @examples
+#' get_os_name()
+#' get_os_name(short = TRUE)
 #' @export
 get_os_name <- function(short = FALSE) {
   # 1. Get basic info
@@ -230,7 +234,26 @@ collect_package_skipped <- function(x) {
 #' @param cpu number of workers to be used, default is 6 workers
 #' @param skip_vdiffr skip Vdiffr tests, default is TRUE
 #' @param skip_python skip Python tests (e.g. Pharmpy in campsistrans), default is TRUE
-#' @return TRUE if the qualification passes, FALSE otherwise
+#' @return a single logical value: TRUE if the qualification passes (no test
+#'   failed and no error occurred), FALSE otherwise. The PDF report is written
+#'   to `output_dir` as a side effect; its path, the elapsed time and the
+#'   qualification status are reported with messages.
+#' @examples
+#' \donttest{
+#' # Packages must be installed with their tests (R CMD INSTALL --install-tests),
+#' # and mrgsolve, rxode2 and TinyTeX must be installed
+#' if (dir.exists(system.file("tests", "testthat", package = "campsismod")) &&
+#'   requireNamespace("mrgsolve", quietly = TRUE) &&
+#'   requireNamespace("rxode2", quietly = TRUE) &&
+#'   check_tinytex_installation()) {
+#'   run_qualification(
+#'     packages = "campsismod",
+#'     fullname = "John Doe",
+#'     output_dir = tempdir(),
+#'     cpu = 1L
+#'   )
+#' }
+#' }
 #' @importFrom tictoc tic toc
 #' @export
 run_qualification <- function(
@@ -284,15 +307,16 @@ run_qualification <- function(
     initials = initials,
     output_dir = output_dir
   )
-  tictoc::toc()
+  timing <- tictoc::toc(quiet = TRUE)
+  message(timing$callback_msg)
 
   if (!is.null(report)) {
-    cat(sprintf("Qualification report: %s\n", report))
+    message(sprintf("Qualification report: %s", report))
   }
 
   # Check if qualification passed
   qual_ok <- results$summarised %>% qualification_passed()
-  print(ifelse(qual_ok, "QUALIFICATION SUCCESSFUL", "QUALIFICATION FAILED"))
+  message(ifelse(qual_ok, "QUALIFICATION SUCCESSFUL", "QUALIFICATION FAILED"))
 
   return(qual_ok)
 }
@@ -312,6 +336,14 @@ run_qualification <- function(
 #'  - `warnings`: named list (one item per package) with the collected warnings, see `collect_package_warnings()`
 #'  - `failures`: named list (one item per package) with the failed expectations and errors, see `collect_package_failures()`
 #'  - `skipped`: named list (one item per package) with the skipped tests, see `collect_package_skipped()`
+#' @examples
+#' \donttest{
+#' # Packages must be installed with their tests (R CMD INSTALL --install-tests)
+#' if (dir.exists(system.file("tests", "testthat", package = "campsismod"))) {
+#'   results <- run_qualification_core(packages = "campsismod", cpu = 1L)
+#'   results$summarised
+#' }
+#' }
 #' @importFrom purrr map map_df
 #' @importFrom testthat test_package
 #' @importFrom foreach foreach
@@ -418,7 +450,13 @@ run_qualification_core <- function(
       return(test_results_cleaned[[package]] %>% bind_package_and_version(package))
     })
 
-  return(list(summarised = summarisedResults, all = test_results_cleaned, warnings = warnings, failures = failures, skipped = skipped))
+  return(list(
+    summarised = summarisedResults,
+    all = test_results_cleaned,
+    warnings = warnings,
+    failures = failures,
+    skipped = skipped
+  ))
 }
 
 #'

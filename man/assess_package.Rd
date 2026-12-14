@@ -12,8 +12,14 @@ assess_package(package, successful_tests)
 \item{successful_tests}{were tests successful?}
 }
 \value{
-human readable table
+a tibble with one row per risk metric, sorted by category, and the
+  following columns: 'Criteria' (description of the metric), 'Result' ('Yes'
+  or 'No'), 'More info' (e.g. URL or maintainer) and 'Category'
+  ('Documentation', 'Maintenance', 'Testing' or 'Transparency')
 }
 \description{
 Access package using the riskmetric package.
+}
+\examples{
+assess_package("campsisqual", successful_tests = TRUE)
 }

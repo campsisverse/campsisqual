@@ -6,7 +6,7 @@ test_that("risk_metric_result converts a metric into Yes/No", {
   expect_equal(risk_metric_result(character(0)), "No")
   expect_equal(risk_metric_result(2L), "Yes")
   expect_equal(risk_metric_result(0L), "No")
-  expect_output(expect_equal(risk_metric_result(1.5), "No"), "Issue with class numeric")
+  expect_warning(expect_equal(risk_metric_result(1.5), "No"), "Issue with class numeric")
 })
 
 test_that("risk_metric_to_string collapses character metrics", {
@@ -29,7 +29,10 @@ test_that("summarise_riskmetric overrides some metrics for Campsis packages", {
   expect_equal(summarise_riskmetric(metric, "campsisnca")$Result, "No")
 
   metric <- structure(FALSE, class = c("logical", "pkg_metric_online_code_coverage"))
-  expect_equal(summarise_riskmetric(metric, "campsismod")$`More info`, "https://app.codecov.io/gh/campsisverse/campsismod")
+  expect_equal(
+    summarise_riskmetric(metric, "campsismod")$`More info`,
+    "https://app.codecov.io/gh/campsisverse/campsismod"
+  )
   expect_equal(summarise_riskmetric(metric, "campsisqual")$Result, "Yes")
 
   metric <- structure(TRUE, class = c("logical", "pkg_metric_has_news"))

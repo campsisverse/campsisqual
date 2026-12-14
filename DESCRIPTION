@@ -6,7 +6,7 @@ Authors@R: c(
     person("Nicolas", "Luyckx", email = "nicolas.luyckx@lynxsoft.be", role = c("aut", "cre")),
     person("Calvagone", role = "cph")
   )
-Description: Run the qualification of the Campsis suite and issue an IQ/OQ report in PDF (rendered with LaTeX). In addition, qualify the implementation of a Campsis model against the predictions of the original modelling tool (e.g. NONMEM).
+Description: Run the installation qualification and operational qualification (IQ/OQ) of the 'Campsis' suite of R packages for pharmacokinetic/pharmacodynamic (PK/PD) simulation (see Luyckx (2026) <doi:10.32614/CRAN.package.campsis>), and issue an IQ/OQ report in PDF (rendered with 'LaTeX'). In addition, qualify the implementation of a 'Campsis' model against the individual predictions of the original modelling tool (e.g. 'NONMEM', the NONlinear Mixed Effects Modelling software).
 License: GPL (>= 3)
 URL: https://github.com/campsisverse/campsisqual
 BugReports: https://github.com/campsisverse/campsisqual/issues

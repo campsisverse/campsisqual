@@ -7,8 +7,16 @@
 check_tinytex_installation()
 }
 \value{
-TRUE if TinyTeX is installed correctly, FALSE otherwise
+a single logical value: TRUE if the minimal document could be
+  compiled into a PDF, FALSE otherwise (in that case, the reason is reported
+  with a message)
 }
 \description{
-Check TinyTeX installation
+Compile a minimal LaTeX document (in a temporary directory) to check that
+TinyTeX is installed and works correctly.
+}
+\examples{
+\donttest{
+check_tinytex_installation()
+}
 }

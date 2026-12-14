@@ -1,7 +1,21 @@
 #' Read all sorts of NONMEM tables (extensions ext, tab, cov, etc, ...).
 #'
 #' @param file the file to be read
-#' @return a list of data frame (one dataframe per table)
+#' @return a list of tibbles, one per table found in the file (tables start
+#'   with a 'TABLE NO.' line). Column names are taken from the table header and
+#'   all values are converted to numeric.
+#' @examples
+#' file <- tempfile(fileext = ".tab")
+#' writeLines(
+#'   c(
+#'     "TABLE NO.     1",
+#'     " ID          TIME        CP",
+#'     "  1.0000E+00  0.0000E+00  0.0000E+00",
+#'     "  1.0000E+00  1.0000E+00  1.2345E+01"
+#'   ),
+#'   file
+#' )
+#' read.nonmem(file)
 #' @export
 read.nonmem <- function(file) {
   # Read all lines from NONMEM results file (*.ext, *.tab, *.cov, etc, ...)

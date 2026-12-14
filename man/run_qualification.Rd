@@ -30,9 +30,29 @@ run_qualification(
 \item{skip_python}{skip Python tests (e.g. Pharmpy in campsistrans), default is TRUE}
 }
 \value{
-TRUE if the qualification passes, FALSE otherwise
+a single logical value: TRUE if the qualification passes (no test
+  failed and no error occurred), FALSE otherwise. The PDF report is written
+  to `output_dir` as a side effect; its path, the elapsed time and the
+  qualification status are reported with messages.
 }
 \description{
 Run the tests of the given packages from the Campsis suite and produce an
 IQ/OQ report in PDF (rendered with LaTeX, see `render_report()`).
+}
+\examples{
+\donttest{
+# Packages must be installed with their tests (R CMD INSTALL --install-tests),
+# and mrgsolve, rxode2 and TinyTeX must be installed
+if (dir.exists(system.file("tests", "testthat", package = "campsismod")) &&
+  requireNamespace("mrgsolve", quietly = TRUE) &&
+  requireNamespace("rxode2", quietly = TRUE) &&
+  check_tinytex_installation()) {
+  run_qualification(
+    packages = "campsismod",
+    fullname = "John Doe",
+    output_dir = tempdir(),
+    cpu = 1L
+  )
+}
+}
 }

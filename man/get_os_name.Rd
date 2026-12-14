@@ -10,8 +10,13 @@ get_os_name(short = FALSE)
 \item{short}{if TRUE, returns a short version of the OS name (e.g., "Win11" for Windows 11)}
 }
 \value{
-the OS name
+a single character string with the OS name, e.g. "Windows 11 x86-64"
+  (or "Win11x86-64" if `short` is TRUE)
 }
 \description{
 Get OS name.
+}
+\examples{
+get_os_name()
+get_os_name(short = TRUE)
 }

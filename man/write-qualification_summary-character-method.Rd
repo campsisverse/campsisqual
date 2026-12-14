@@ -29,6 +29,21 @@
 
 \item{...}{additional parameters, unused}
 }
+\value{
+the path to the generated PDF file (character), invisibly. The file
+  is written as a side effect.
+}
 \description{
 Export qualification summary to PDF file.
+}
+\examples{
+ipred <- data.frame(ID = rep(1:2, each = 3), TIME = rep(0:2, 2), CONC = c(0, 8, 6, 0, 9, 7))
+campsis <- ipred
+campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+\donttest{
+if (rmarkdown::pandoc_available() && (tinytex::is_tinytex() || nzchar(Sys.which("pdflatex")))) {
+  write(summary, file = file.path(tempdir(), "qualification.pdf"), original_model = "RUN001.ctl")
+}
+}
 }

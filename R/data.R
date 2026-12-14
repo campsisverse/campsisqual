@@ -1,5 +1,9 @@
 #' Model qualification template.
 #'
+#' R Markdown template used by `write()` to export a qualification summary
+#' (see `qualify()`) to a PDF report (via LaTeX).
+#'
+#' @format a single character string
 "model_qualification_template"
 
 #' Campsis suite qualification template.

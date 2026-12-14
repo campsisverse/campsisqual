@@ -13,8 +13,16 @@ passed(summary)
 \item{summary}{qualification summary object}
 }
 \value{
-TRUE/FALSE
+a single logical value: TRUE if the predictions of all subjects and
+  all variables agree given the tolerance, FALSE otherwise
 }
 \description{
 Say if the qualification passed or not.
+}
+\examples{
+ipred <- data.frame(ID = rep(1:2, each = 3), TIME = rep(0:2, 2), CONC = c(0, 8, 6, 0, 9, 7))
+campsis <- ipred
+campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+passed(summary)
 }

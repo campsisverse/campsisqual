@@ -27,8 +27,26 @@ compare(
 \item{ipred_source}{source of individual predictions, default is "NONMEM" (informative field)}
 }
 \value{
-logical vector
+a `qualification_summary` S4 object (see
+  [qualification_summary-class]) with the comparison results: a PASS/FAIL
+  status per subject and variable, and a table and a plot per subject (see
+  `passed()`, `get_table()` and `get_plot()`)
 }
 \description{
 Compare NONMEM results with Campsis results, according to the given tolerance.
+}
+\examples{
+# Reference predictions (e.g. from NONMEM) and Campsis predictions
+ipred <- data.frame(
+  ID = rep(1:2, each = 4),
+  TIME = rep(c(0, 1, 2, 4), 2),
+  EVID = 0,
+  CONC = c(0, 8.2, 6.7, 4.5, 0, 9.1, 7.4, 5.0)
+)
+campsis <- ipred
+# Predictions of subject 2 differ by 5\%
+campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+
+summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+summary@summary
 }

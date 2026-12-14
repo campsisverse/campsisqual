@@ -39,8 +39,29 @@ qualify(
 \item{ipred_source}{source of individual predictions, default is "NONMEM" (informative field)}
 }
 \value{
-qualification summary
+a `qualification_summary` S4 object (see
+  [qualification_summary-class]) with the comparison results: a PASS/FAIL
+  status per subject and variable, and a table and a plot per subject (see
+  `passed()`, `get_table()` and `get_plot()`). Whether the qualification
+  passed is also reported with a message.
 }
 \description{
 Qualify function.
+}
+\examples{
+\donttest{
+if (requireNamespace("rxode2", quietly = TRUE)) {
+  model <- campsismod::model_suite$pk$`1cpt_fo`
+  dataset <- campsis::Dataset(3) |>
+    campsismod::add(campsis::Bolus(time = 0, amount = 1000)) |>
+    campsismod::add(campsis::Observations(times = seq(0, 24, by = 4)))
+
+  # Reference predictions, usually imported from NONMEM (see read.nonmem()).
+  # For illustration purposes, they are simulated here.
+  ipred <- campsis::simulate(model, dataset = dataset, dest = "rxode2", seed = 1, outvars = "CONC")
+
+  summary <- qualify(model, dataset, ipred = ipred, variables = "CONC", dest = "rxode2")
+  passed(summary)
+}
+}
 }

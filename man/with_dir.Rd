@@ -12,8 +12,12 @@ with_dir(dir, expr)
 \item{expr}{expression}
 }
 \value{
-the value of the evaluated expression
+the value of the evaluated expression. The working directory is
+  restored on exit, even if an error occurs.
 }
 \description{
 Evaluate an expression with a temporary working directory.
+}
+\examples{
+with_dir(tempdir(), basename(getwd()))
 }

@@ -5,12 +5,13 @@
 \alias{model_qualification_template}
 \title{Model qualification template.}
 \format{
-An object of class \code{character} of length 1.
+a single character string
 }
 \usage{
 model_qualification_template
 }
 \description{
-Model qualification template.
+R Markdown template used by `write()` to export a qualification summary
+(see `qualify()`) to a PDF report (via LaTeX).
 }
 \keyword{datasets}

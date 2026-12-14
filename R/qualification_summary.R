@@ -48,7 +48,17 @@ setClass(
 #' @param summary summary object
 #' @param id subject ID
 #' @param variable compared variable
-#' @return a plot
+#' @return a `ggplot` object showing, for the given subject and variable, the
+#'   reference predictions and the Campsis predictions over time (one facet
+#'   each). Points are coloured according to whether both predictions agree
+#'   ('OK') or not ('NOK'), given the tolerance. NULL if the subject ID or
+#'   variable is not part of the summary.
+#' @examples
+#' ipred <- data.frame(ID = rep(1:2, each = 3), TIME = rep(0:2, 2), CONC = c(0, 8, 6, 0, 9, 7))
+#' campsis <- ipred
+#' campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+#' summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+#' get_plot(summary, 2, "CONC")
 #' @export
 #' @rdname get_plot
 get_plot <- function(summary, id, variable) {
@@ -78,7 +88,18 @@ setMethod(
 #'
 #' @param summary summary object
 #' @param id subject ID
-#' @return a data frame with all variables being compared
+#' @return a tibble with one row per observation and compared variable for the
+#'   given subject, with the following columns: 'ID', the observation times
+#'   of the reference and of Campsis (e.g. 'Time NONMEM' and 'Time rxode2'),
+#'   'Variable', 'Pass' ('OK' if both predictions agree given the tolerance,
+#'   'NOK' otherwise), and the reference and Campsis predictions (e.g. 'NONMEM'
+#'   and 'rxode2'). NULL if the subject ID is not part of the summary.
+#' @examples
+#' ipred <- data.frame(ID = rep(1:2, each = 3), TIME = rep(0:2, 2), CONC = c(0, 8, 6, 0, 9, 7))
+#' campsis <- ipred
+#' campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+#' summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+#' get_table(summary, 2)
 #' @export
 #' @rdname get_table
 get_table <- function(summary, id) {
@@ -103,7 +124,14 @@ setMethod("get_table", signature = c("qualification_summary", "numeric"), defini
 #' Say if the qualification passed or not.
 #'
 #' @param summary qualification summary object
-#' @return TRUE/FALSE
+#' @return a single logical value: TRUE if the predictions of all subjects and
+#'   all variables agree given the tolerance, FALSE otherwise
+#' @examples
+#' ipred <- data.frame(ID = rep(1:2, each = 3), TIME = rep(0:2, 2), CONC = c(0, 8, 6, 0, 9, 7))
+#' campsis <- ipred
+#' campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+#' summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+#' passed(summary)
 #' @export
 #' @rdname passed
 passed <- function(summary) {
@@ -129,7 +157,8 @@ setMethod("passed", signature = c("qualification_summary"), definition = functio
 #' @param object generic object
 #' @param file path of the output file or directory
 #' @param ... extra arguments
-#' @return logical value, TRUE for success, FALSE for failure
+#' @return depends on the method, see
+#'   [write,qualification_summary,character-method]
 #' @export
 #' @rdname write
 write <- function(object, file, ...) {
@@ -149,6 +178,18 @@ setGeneric("write", function(object, file, ...) {
 #' @param debug_tables if TRUE, include debug tables in the report with detailed results (only for failing subjects), default is TRUE
 #' @param notes additional notes to be included in the report, character, default is NULL
 #' @param ... additional parameters, unused
+#' @return the path to the generated PDF file (character), invisibly. The file
+#'   is written as a side effect.
+#' @examples
+#' ipred <- data.frame(ID = rep(1:2, each = 3), TIME = rep(0:2, 2), CONC = c(0, 8, 6, 0, 9, 7))
+#' campsis <- ipred
+#' campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+#' summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+#' \donttest{
+#' if (rmarkdown::pandoc_available() && (tinytex::is_tinytex() || nzchar(Sys.which("pdflatex")))) {
+#'   write(summary, file = file.path(tempdir(), "qualification.pdf"), original_model = "RUN001.ctl")
+#' }
+#' }
 #' @importFrom rmarkdown render
 setMethod(
   "write",
@@ -175,7 +216,7 @@ setMethod(
     title <- sprintf("Qualification of Campsis model against %s predictions", object@ipred_source)
 
     # Render with Rmd
-    rmarkdown::render(
+    report <- rmarkdown::render(
       input = tmp_file,
       output_format = "pdf_document",
       output_file = output_file,
@@ -187,7 +228,9 @@ setMethod(
         failed_only = failed_only,
         debug_tables = debug_tables,
         notes = notes
-      )
+      ),
+      quiet = TRUE
     )
+    return(invisible(report))
   }
 )

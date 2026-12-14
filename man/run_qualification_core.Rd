@@ -33,3 +33,12 @@ a list with the following items:
 \description{
 Run qualification core.
 }
+\examples{
+\donttest{
+# Packages must be installed with their tests (R CMD INSTALL --install-tests)
+if (dir.exists(system.file("tests", "testthat", package = "campsismod"))) {
+  results <- run_qualification_core(packages = "campsismod", cpu = 1L)
+  results$summarised
+}
+}
+}

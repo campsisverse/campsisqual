@@ -4,7 +4,10 @@
 #'
 #' @param dir directory
 #' @param expr expression
-#' @return the value of the evaluated expression
+#' @return the value of the evaluated expression. The working directory is
+#'   restored on exit, even if an error occurs.
+#' @examples
+#' with_dir(tempdir(), basename(getwd()))
 #' @export
 with_dir <- function(dir, expr) {
   old_wd <- getwd()

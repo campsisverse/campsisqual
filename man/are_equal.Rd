@@ -18,8 +18,13 @@ are_equal(x, xref, tolerance, id, type)
 \item{type}{vector type (for troubleshooting)}
 }
 \value{
-logical vector
+a logical vector of the same length as `x`, TRUE where the relative
+  difference between `x` and `xref` is below `tolerance` (or where both values
+  are 0), FALSE otherwise
 }
 \description{
 Are vectors equal given the tolerance.
+}
+\examples{
+are_equal(c(1, 0, 2), c(1.005, 0, 2.5), tolerance = 0.01, id = 1, type = "CONC")
 }

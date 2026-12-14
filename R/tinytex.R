@@ -1,6 +1,15 @@
 #' Check TinyTeX installation
 #'
-#' @return TRUE if TinyTeX is installed correctly, FALSE otherwise
+#' Compile a minimal LaTeX document (in a temporary directory) to check that
+#' TinyTeX is installed and works correctly.
+#'
+#' @return a single logical value: TRUE if the minimal document could be
+#'   compiled into a PDF, FALSE otherwise (in that case, the reason is reported
+#'   with a message)
+#' @examples
+#' \donttest{
+#' check_tinytex_installation()
+#' }
 #' @importFrom tinytex pdflatex
 #' @export
 check_tinytex_installation <- function() {
@@ -24,7 +33,8 @@ Well done. Your installation works well.
       })
     },
     error = function(e) {
-      print(e)
+      message("TinyTeX check failed: ", conditionMessage(e))
+      return(e)
     }
   )
 
@@ -33,7 +43,7 @@ Well done. Your installation works well.
   } else if (is.character(out)) {
     return(out == output_file)
   } else {
-    print("Unknown error")
+    message("TinyTeX check failed: unknown error")
     return(FALSE)
   }
 }

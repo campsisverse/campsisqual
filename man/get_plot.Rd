@@ -17,8 +17,19 @@ get_plot(summary, id, variable)
 \item{variable}{compared variable}
 }
 \value{
-a plot
+a `ggplot` object showing, for the given subject and variable, the
+  reference predictions and the Campsis predictions over time (one facet
+  each). Points are coloured according to whether both predictions agree
+  ('OK') or not ('NOK'), given the tolerance. NULL if the subject ID or
+  variable is not part of the summary.
 }
 \description{
 Get qualification plot for given subject ID and variable.
+}
+\examples{
+ipred <- data.frame(ID = rep(1:2, each = 3), TIME = rep(0:2, 2), CONC = c(0, 8, 6, 0, 9, 7))
+campsis <- ipred
+campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+get_plot(summary, 2, "CONC")
 }

@@ -56,7 +56,7 @@ test_that("qualify passes when Campsis reproduces the reference predictions", {
   ipred <- simulate_reference()
 
   for (dest in c("rxode2", "mrgsolve")) {
-    expect_output(
+    expect_message(
       summary <- qualify(model, dataset, ipred = ipred, variables = "CONC", dest = dest, seed = 1),
       "QUALIFICATION SUCCESSFUL"
     )
@@ -82,7 +82,7 @@ test_that("qualify fails when predictions differ", {
   skip_if_no_engines()
   ipred <- simulate_reference() %>% perturb(id = 2)
 
-  expect_output(
+  expect_message(
     summary <- qualify(model, dataset, ipred = ipred, variables = "CONC", dest = "mrgsolve", seed = 1),
     "QUALIFICATION FAILED"
   )
@@ -92,7 +92,7 @@ test_that("qualify fails when predictions differ", {
   expect_equal(get_table(summary, 2)$Pass, c("OK", rep("NOK", 6))) # Time 0 is not perturbed
 
   # Within a larger tolerance, qualification passes
-  expect_output(
+  expect_message(
     summary <- qualify(model, dataset, ipred = ipred, variables = "CONC", dest = "mrgsolve", seed = 1, tolerance = 0.2),
     "QUALIFICATION SUCCESSFUL"
   )
@@ -106,7 +106,7 @@ test_that("qualify works with a table (data frame) and keeps the original IDs", 
     campsismod::export(dest = "mrgsolve", model = model, seed = 1) %>%
     dplyr::mutate(ID = ID * 100)
 
-  expect_output(
+  expect_message(
     summary <- qualify(model, table, ipred = ipred, variables = "CONC", dest = "rxode2", ipred_source = "Monolix"),
     "QUALIFICATION SUCCESSFUL"
   )
@@ -116,7 +116,7 @@ test_that("qualify works with a table (data frame) and keeps the original IDs", 
   expect_true("Time Monolix" %in% colnames(get_table(summary, 1)))
 
   # IDs not in the reference are ignored
-  expect_output(
+  expect_message(
     summary <- qualify(model, table, ipred = ipred %>% dplyr::filter(ID != 200), variables = "CONC", dest = "rxode2"),
     "QUALIFICATION SUCCESSFUL"
   )
@@ -150,7 +150,10 @@ test_that("qualification summary can be exported to PDF", {
   skip_if_no_engines()
   skip_if_no_latex()
   ipred <- simulate_reference() %>% perturb(id = 2)
-  expect_output(summary <- qualify(model, dataset, ipred = ipred, variables = "CONC", dest = "rxode2"))
+  expect_message(
+    summary <- qualify(model, dataset, ipred = ipred, variables = "CONC", dest = "rxode2"),
+    "QUALIFICATION FAILED"
+  )
 
   file <- withr::local_tempfile(fileext = ".pdf")
   suppressMessages(capture.output(

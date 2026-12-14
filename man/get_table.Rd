@@ -15,8 +15,20 @@ get_table(summary, id)
 \item{id}{subject ID}
 }
 \value{
-a data frame with all variables being compared
+a tibble with one row per observation and compared variable for the
+  given subject, with the following columns: 'ID', the observation times
+  of the reference and of Campsis (e.g. 'Time NONMEM' and 'Time rxode2'),
+  'Variable', 'Pass' ('OK' if both predictions agree given the tolerance,
+  'NOK' otherwise), and the reference and Campsis predictions (e.g. 'NONMEM'
+  and 'rxode2'). NULL if the subject ID is not part of the summary.
 }
 \description{
 Get qualification results (table form) for given subject ID.
+}
+\examples{
+ipred <- data.frame(ID = rep(1:2, each = 3), TIME = rep(0:2, 2), CONC = c(0, 8, 6, 0, 9, 7))
+campsis <- ipred
+campsis$CONC[campsis$ID == 2] <- campsis$CONC[campsis$ID == 2] * 1.05
+summary <- compare(ipred, campsis, variables = "CONC", tolerance = 0.01)
+get_table(summary, 2)
 }

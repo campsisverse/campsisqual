@@ -9,6 +9,10 @@ check_dest(dest)
 \arguments{
 \item{dest}{destination engine, character}
 }
+\value{
+No return value, called for side effects (raises an error if the
+  destination engine is not supported)
+}
 \description{
 Check the destination engine.
 }

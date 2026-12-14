@@ -23,7 +23,7 @@ risk_metric_result <- function(x) {
   } else if (is.integer(x)) {
     ok <- ifelse(x >= 1, TRUE, FALSE)
   } else {
-    print(sprintf("Issue with class %s", class(x)[1]))
+    warning(sprintf("Issue with class %s", class(x)[1]), call. = FALSE)
   }
   return(ifelse(ok, "Yes", "No"))
 }
@@ -161,7 +161,12 @@ summarise_riskmetric.pkg_metric_online_code_coverage <- function(x, package) {
 #'
 #' @param package package name
 #' @param successful_tests were tests successful?
-#' @return human readable table
+#' @return a tibble with one row per risk metric, sorted by category, and the
+#'   following columns: 'Criteria' (description of the metric), 'Result' ('Yes'
+#'   or 'No'), 'More info' (e.g. URL or maintainer) and 'Category'
+#'   ('Documentation', 'Maintenance', 'Testing' or 'Transparency')
+#' @examples
+#' assess_package("campsisqual", successful_tests = TRUE)
 #' @export
 #' @importFrom riskmetric pkg_assess pkg_ref assess_has_bug_reports_url assess_has_maintainer assess_has_news assess_has_source_control assess_has_vignettes assess_has_website assess_license assess_news_current
 #' @importFrom purrr map list_rbind

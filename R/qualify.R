@@ -1,7 +1,8 @@
 #' Check the destination engine.
 #'
 #' @param dest destination engine, character
-#'
+#' @return No return value, called for side effects (raises an error if the
+#'   destination engine is not supported)
 check_dest <- function(dest) {
   if (!(dest %>% length() == 1 && dest %in% c("rxode2", "mrgsolve"))) {
     stop("Dest must be rxode2 or mrgsolve")
@@ -20,7 +21,27 @@ check_dest <- function(dest) {
 #' @param settings simulation settings, please note NOCB is enabled by default
 #' @param idref ID reference, "dataset" or "ipred" (other IDs will be ignored)
 #' @param ipred_source source of individual predictions, default is "NONMEM" (informative field)
-#' @return qualification summary
+#' @return a `qualification_summary` S4 object (see
+#'   [qualification_summary-class]) with the comparison results: a PASS/FAIL
+#'   status per subject and variable, and a table and a plot per subject (see
+#'   `passed()`, `get_table()` and `get_plot()`). Whether the qualification
+#'   passed is also reported with a message.
+#' @examples
+#' \donttest{
+#' if (requireNamespace("rxode2", quietly = TRUE)) {
+#'   model <- campsismod::model_suite$pk$`1cpt_fo`
+#'   dataset <- campsis::Dataset(3) |>
+#'     campsismod::add(campsis::Bolus(time = 0, amount = 1000)) |>
+#'     campsismod::add(campsis::Observations(times = seq(0, 24, by = 4)))
+#'
+#'   # Reference predictions, usually imported from NONMEM (see read.nonmem()).
+#'   # For illustration purposes, they are simulated here.
+#'   ipred <- campsis::simulate(model, dataset = dataset, dest = "rxode2", seed = 1, outvars = "CONC")
+#'
+#'   summary <- qualify(model, dataset, ipred = ipred, variables = "CONC", dest = "rxode2")
+#'   passed(summary)
+#' }
+#' }
 #' @importFrom dplyr arrange filter
 #' @importFrom campsismod export
 #' @importFrom campsis NOCB Settings simulate
@@ -103,7 +124,7 @@ qualify <- function(
   )
 
   # Show if qualification passed or failed
-  cat(ifelse(summary %>% passed(), "QUALIFICATION SUCCESSFUL", "QUALIFICATION FAILED"))
+  message(ifelse(summary %>% passed(), "QUALIFICATION SUCCESSFUL", "QUALIFICATION FAILED"))
 
   return(summary)
 }

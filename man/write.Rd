@@ -14,7 +14,8 @@ write(object, file, ...)
 \item{...}{extra arguments}
 }
 \value{
-logical value, TRUE for success, FALSE for failure
+depends on the method, see
+  [write,qualification_summary,character-method]
 }
 \description{
 Write generic object to files.
